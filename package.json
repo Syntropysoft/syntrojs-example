@@ -1,0 +1,39 @@
+{
+  "name": "syntrojs-example-app",
+  "version": "1.0.0",
+  "description": "Example application using SyntroJS",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "dev:advanced": "tsx watch src/advanced-example.ts",
+    "dev:plugins": "tsx watch src/plugins-example.ts",
+    "dev:security": "tsx watch src/security-example.ts",
+    "dev:streaming": "tsx watch src/streaming-example.ts",
+    "start": "tsx src/index.ts",
+    "start:advanced": "tsx src/advanced-example.ts",
+    "start:streaming": "tsx src/streaming-example.ts",
+    "test": "vitest run",
+    "test:cases": "vitest run src/cases",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "syntrojs": "0.3.12-alpha",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "@vitest/coverage-v8": "^1.6.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^1.6.1"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "core-js",
+      "esbuild"
+    ]
+  }
+}
