@@ -20,7 +20,7 @@
     "build": "tsc"
   },
   "dependencies": {
-    "syntrojs": "0.3.12-alpha",
+    "syntrojs": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {
