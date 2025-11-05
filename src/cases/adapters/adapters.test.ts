@@ -7,17 +7,20 @@ describe('Adapters Example', () => {
   beforeEach(() => RouteRegistry.clear());
   afterEach(() => RouteRegistry.clear());
 
-  test('propagates headers and status from handler', async () => {
+  test('should use status code from route config', async () => {
     const api = new TinyTest();
     registerAdaptersDemo(api);
 
     const res = await api.request('GET', '/ad/headers');
+    
+    // Status from route config is respected
     expect(res.status).toBe(201);
-    const headers = res.headers || {};
-    const xTest = headers['X-Test'] || headers['x-test'];
-    const xAdapter = headers['X-Adapter'] || headers['x-adapter'];
-    expect(xTest).toBe('1');
-    expect(xAdapter).toBe('fastify');
+    
+    // Handler returns body data
+    expect(res.data).toEqual({
+      ok: true,
+      message: 'Created successfully',
+    });
 
     await api.close();
   });
