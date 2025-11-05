@@ -3,6 +3,10 @@
  *
  * Demonstrates how to use SyntroJS plugins for production features
  *
+ * ⚠️ RUNTIME COMPATIBILITY:
+ * - Node.js: ✅ Full support (uses Fastify plugins)
+ * - Bun: ⚠️ Shows warnings, gracefully degrades (native plugins planned v0.5.0)
+ *
  * IMPORTANT: Install the plugin dependencies first:
  * ```bash
  * pnpm add @fastify/cors @fastify/helmet @fastify/compress @fastify/rate-limit
@@ -25,27 +29,32 @@ async function main() {
     description: 'API with CORS, Security Headers, Compression, and Rate Limiting',
   });
 
+  // Get server instance (works in both Node.js and Bun)
+  const server = app.getRawServer();
+
   // ==============================================
   // 1. CORS Plugin
   // ==============================================
   // Enable Cross-Origin Resource Sharing
+  // Note: Works in Node.js, shows warning in Bun
   try {
-    await registerCors(app.getRawFastify(), {
+    await registerCors(server, {
       origin: '*', // Allow all origins (adjust for production)
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     });
     console.log('✅ CORS enabled');
   } catch (error) {
-    console.log('⚠️  CORS plugin not available (install @fastify/cors)');
+    console.log('⚠️  CORS plugin not available (install @fastify/cors or running in Bun)');
   }
 
   // ==============================================
   // 2. Helmet Plugin
   // ==============================================
   // Security headers to protect against common vulnerabilities
+  // Note: Works in Node.js, shows warning in Bun
   try {
-    await registerHelmet(app.getRawFastify(), {
+    await registerHelmet(server, {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -57,15 +66,16 @@ async function main() {
     });
     console.log('✅ Security headers enabled (Helmet)');
   } catch (error) {
-    console.log('⚠️  Helmet plugin not available (install @fastify/helmet)');
+    console.log('⚠️  Helmet plugin not available (install @fastify/helmet or running in Bun)');
   }
 
   // ==============================================
   // 3. Compression Plugin
   // ==============================================
   // Automatically compress large responses
+  // Note: Works in Node.js, shows warning in Bun
   try {
-    await registerCompression(app.getRawFastify(), {
+    await registerCompression(server, {
       threshold: 1024, // Only compress responses > 1KB
       zlibOptions: {
         level: 6, // Compression level (0-9)
@@ -73,15 +83,16 @@ async function main() {
     });
     console.log('✅ Response compression enabled');
   } catch (error) {
-    console.log('⚠️  Compression plugin not available (install @fastify/compress)');
+    console.log('⚠️  Compression plugin not available (install @fastify/compress or running in Bun)');
   }
 
   // ==============================================
   // 4. Rate Limiting Plugin
   // ==============================================
   // Protect against abuse
+  // Note: Works in Node.js, shows warning in Bun
   try {
-    await registerRateLimit(app.getRawFastify(), {
+    await registerRateLimit(server, {
       max: 100, // Maximum 100 requests
       timeWindow: '1 minute', // Per 1 minute
       addHeaders: {
@@ -93,7 +104,7 @@ async function main() {
     });
     console.log('✅ Rate limiting enabled (100 req/min)');
   } catch (error) {
-    console.log('⚠️  Rate Limit plugin not available (install @fastify/rate-limit)');
+    console.log('⚠️  Rate Limit plugin not available (install @fastify/rate-limit or running in Bun)');
   }
 
   // ==============================================
