@@ -38,7 +38,46 @@ npx tsx src/advanced-example.ts
 - Background tasks for emails and cleanup
 - Complete CRUD with DI
 
-### 3. **Testing Example** (`src/example.test.ts`)
+### 3. **HTTP Redirects** (`src/cases/redirects/`) 🆕 v0.4.0
+Complete guide to HTTP redirects:
+- ✨ **All redirect codes** (301, 302, 303, 307, 308)
+- ✨ **Security built-in** (rejects malicious URLs)
+- ✨ **Real-world patterns** (auth, versioning, SEO)
+- ✨ **Form submission redirects** (POST → GET)
+- ✨ **OAuth flows**
+- ✨ **URL normalization** (SEO-friendly)
+
+**Run:**
+```bash
+npx tsx src/cases/redirects/app.ts
+```
+
+**Test:**
+```bash
+npm test src/cases/redirects/redirects.test.ts
+```
+
+### 4. **Content Negotiation** (`src/cases/content-negotiation/`) 🆕 v0.4.0
+Serve multiple formats from one endpoint:
+- ✨ **JSON** (APIs)
+- ✨ **HTML** (browsers)
+- ✨ **XML** (legacy systems)
+- ✨ **CSV/Text** (exports)
+- ✨ **TOON** (v0.5.0 foundation - 60% bandwidth savings!)
+- ✨ **Quality factors** support
+- ✨ **Progressive enhancement**
+
+**Run:**
+```bash
+npx tsx src/cases/content-negotiation/app.ts
+```
+
+**Test:**
+```bash
+npm test src/cases/content-negotiation/content-negotiation.test.ts
+```
+
+### 5. **Testing Example** (`src/example.test.ts`)
 Demonstrates SyntroJS testing features:
 - ✅ Basic testing (`expectSuccess`, `expectError`)
 - ✅ **Boundary testing** (kills mutants!)
