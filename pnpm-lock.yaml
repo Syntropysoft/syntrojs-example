@@ -6,8 +6,8 @@ settings:
 
 dependencies:
   syntrojs:
-    specifier: file:../syntrojs
-    version: file:../syntrojs(core-js@3.46.0)(mobx@6.15.0)(react-dom@19.2.0)(react@19.2.0)(styled-components@6.1.19)
+    specifier: 0.5.0
+    version: 0.5.0(core-js@3.46.0)(mobx@6.15.0)(react-dom@19.2.0)(react@19.2.0)(styled-components@6.1.19)
   zod:
     specifier: ^3.25.76
     version: 3.25.76
@@ -907,6 +907,10 @@ packages:
     optionalDependencies:
       pino: 10.1.0
       safe-regex: 2.1.1
+    dev: false
+
+  /@toon-format/toon@0.8.0:
+    resolution: {integrity: sha512-w8o61UiKRDyTDFh05V9k87jCpa6DBmdBSHm9B1vXS3ynSfhvCKF7wn9IaMfglrfs6ARiaqIcCgBIdYbJETwVxQ==}
     dev: false
 
   /@types/estree@1.0.8:
@@ -2686,6 +2690,45 @@ packages:
     dev: false
     optional: true
 
+  /syntrojs@0.5.0(core-js@3.46.0)(mobx@6.15.0)(react-dom@19.2.0)(react@19.2.0)(styled-components@6.1.19):
+    resolution: {integrity: sha512-zvW0SlCO89Ca3YtdscVsOCjZ6EBJ351DuXbLWYqzxu7a5VhU5Ygpj8xK7wiT1oktHHlfU3QyJyj5EIfbEBxSdg==}
+    engines: {node: '>=18.0.0', pnpm: '>=8.0.0'}
+    peerDependencies:
+      '@fastify/compress': ^7.0.0 || ^8.0.0
+      '@fastify/cors': ^9.0.0 || ^10.0.0 || ^11.0.0
+      '@fastify/helmet': ^11.0.0 || ^12.0.0 || ^13.0.0
+      '@fastify/rate-limit': ^9.0.0 || ^10.0.0
+    peerDependenciesMeta:
+      '@fastify/compress':
+        optional: true
+      '@fastify/cors':
+        optional: true
+      '@fastify/helmet':
+        optional: true
+      '@fastify/rate-limit':
+        optional: true
+    dependencies:
+      '@fastify/formbody': 7.4.0
+      '@fastify/multipart': 8.3.1
+      '@fastify/static': 7.0.4
+      '@syntrojs/logger': 0.2.1-alpha
+      '@toon-format/toon': 0.8.0
+      fastify: 4.29.1
+      zod: 3.25.76
+      zod-to-json-schema: 3.24.6(zod@3.25.76)
+    optionalDependencies:
+      redoc: 2.5.2(core-js@3.46.0)(mobx@6.15.0)(react-dom@19.2.0)(react@19.2.0)(styled-components@6.1.19)
+    transitivePeerDependencies:
+      - core-js
+      - encoding
+      - mobx
+      - react
+      - react-dom
+      - react-native
+      - styled-components
+      - supports-color
+    dev: false
+
   /test-exclude@6.0.0:
     resolution: {integrity: sha512-cAGWPIyOHU6zlmg88jwm7VRyXnMN7iV68OGAbYDk/Mh/xC/pzVPlQtY6ngoIH/5/tciuhGfvESU8GrHrcxD56w==}
     engines: {node: '>=8'}
@@ -3016,44 +3059,4 @@ packages:
 
   /zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
-    dev: false
-
-  file:../syntrojs(core-js@3.46.0)(mobx@6.15.0)(react-dom@19.2.0)(react@19.2.0)(styled-components@6.1.19):
-    resolution: {directory: ../syntrojs, type: directory}
-    id: file:../syntrojs
-    name: syntrojs
-    engines: {node: '>=18.0.0', pnpm: '>=8.0.0'}
-    peerDependencies:
-      '@fastify/compress': ^7.0.0 || ^8.0.0
-      '@fastify/cors': ^9.0.0 || ^10.0.0 || ^11.0.0
-      '@fastify/helmet': ^11.0.0 || ^12.0.0 || ^13.0.0
-      '@fastify/rate-limit': ^9.0.0 || ^10.0.0
-    peerDependenciesMeta:
-      '@fastify/compress':
-        optional: true
-      '@fastify/cors':
-        optional: true
-      '@fastify/helmet':
-        optional: true
-      '@fastify/rate-limit':
-        optional: true
-    dependencies:
-      '@fastify/formbody': 7.4.0
-      '@fastify/multipart': 8.3.1
-      '@fastify/static': 7.0.4
-      '@syntrojs/logger': 0.2.1-alpha
-      fastify: 4.29.1
-      zod: 3.25.76
-      zod-to-json-schema: 3.24.6(zod@3.25.76)
-    optionalDependencies:
-      redoc: 2.5.2(core-js@3.46.0)(mobx@6.15.0)(react-dom@19.2.0)(react@19.2.0)(styled-components@6.1.19)
-    transitivePeerDependencies:
-      - core-js
-      - encoding
-      - mobx
-      - react
-      - react-dom
-      - react-native
-      - styled-components
-      - supports-color
     dev: false

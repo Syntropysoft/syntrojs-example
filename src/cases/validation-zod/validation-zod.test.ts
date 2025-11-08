@@ -1,33 +1,42 @@
-import { describe, expect, test, beforeEach, afterEach } from 'vitest';
-import { TinyTest } from 'syntrojs/testing';
-import { RouteRegistry } from 'syntrojs';
+import { describe, expect, test, beforeAll, afterAll } from 'vitest';
+import { SyntroJS } from 'syntrojs';
 import { registerValidationZod } from './app';
 
 describe('Validation Zod Example', () => {
-  beforeEach(() => {
-    RouteRegistry.clear();
+  let app: SyntroJS;
+  let baseUrl: string;
+
+  beforeAll(async () => {
+    app = new SyntroJS();
+    registerValidationZod(app);
+    baseUrl = await app.listen(0);
   });
 
-  afterEach(() => {
-    RouteRegistry.clear();
+  afterAll(async () => {
+    await app.close();
   });
 
   test('returns 201 for valid email and 422 for invalid', async () => {
-    const api = new TinyTest();
-    registerValidationZod(api);
-
-    const ok = await api.expectSuccess('POST', '/zod-users', {
-      body: { email: 'valid@example.com' },
+    // Valid email
+    const okResponse = await fetch(`${baseUrl}/zod-users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'valid@example.com' }),
     });
-    expect(ok.status).toBe(201);
-    expect((ok.data as any).ok).toBe(true);
+    expect(okResponse.status).toBe(201);
+    const okData = await okResponse.json() as any;
+    expect(okData.ok).toBe(true);
+    expect(okData.email).toBe('valid@example.com');
 
-    const bad = await api.expectError('POST', '/zod-users', 422, {
-      body: { email: 'invalid-email' },
+    // Invalid email
+    const badResponse = await fetch(`${baseUrl}/zod-users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'invalid-email' }),
     });
-    expect(bad.status).toBe(422);
-
-    await api.close();
+    expect(badResponse.status).toBe(422);
+    const badData = await badResponse.json();
+    expect(badData).toHaveProperty('detail');
   });
 });
 

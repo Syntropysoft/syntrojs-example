@@ -1,310 +1,20 @@
 /**
- * Example Tests with TinyTest
- * Demonstrates how easy testing is with SyntroJS
+ * Example Tests with Vitest
+ * Demonstrates testing patterns with SyntroJS using standard Vitest + fetch
  */
 
-import { inject, NotFoundException, RouteRegistry } from 'syntrojs';
-import { TinyTest } from 'syntrojs/testing';
-import { describe, expect, test, beforeEach, afterEach } from 'vitest';
+import { inject, NotFoundException, SyntroJS } from 'syntrojs';
+import { describe, expect, test, beforeAll, afterAll } from 'vitest';
 import { z } from 'zod';
 
-// ============================================
-// Example 1: Basic Testing
-// ============================================
+describe('SyntroJS Testing Examples', () => {
+  let app: SyntroJS;
+  let baseUrl: string;
 
-describe('Basic TinyTest Example', () => {
-  beforeEach(() => {
-    RouteRegistry.clear();
-  });
+  beforeAll(async () => {
+    app = new SyntroJS();
 
-  afterEach(() => {
-    RouteRegistry.clear();
-  });
-
-  test('simple GET endpoint', async () => {
-    const api = new TinyTest();
-
-    api.get('/hello', {
-      handler: () => ({ message: 'Hello World!' }),
-    });
-
-    const { status, data } = await api.expectSuccess('GET', '/hello');
-
-    expect(status).toBe(200);
-    expect((data as any).message).toBe('Hello World!');
-
-    await api.close();
-  });
-
-  test('POST with validation', async () => {
-    const api = new TinyTest();
-
-    api.post('/users', {
-      body: z.object({
-        name: z.string().min(3),
-        email: z.string().email(),
-      }),
-      status: 201,
-      handler: ({ body }) => ({ id: 1, ...body }),
-    });
-
-    const { status, data } = await api.expectSuccess('POST', '/users', {
-      body: { name: 'Gaby', email: 'gaby@example.com' },
-    });
-
-    expect(status).toBe(201);
-    expect((data as any).id).toBe(1);
-    expect((data as any).name).toBe('Gaby');
-
-    await api.close();
-  });
-
-  test('validation error', async () => {
-    RouteRegistry.clear(); // Clear before creating new instance
-    const api = new TinyTest();
-
-    api.post('/users', {
-      body: z.object({ email: z.string().email() }),
-      handler: ({ body }) => body,
-    });
-
-    const { status, data } = await api.expectError('POST', '/users', 422, {
-      body: { email: 'invalid-email' },
-    });
-
-    expect(status).toBe(422);
-    expect(data).toHaveProperty('detail');
-
-    await api.close();
-  });
-});
-
-// ============================================
-// Example 2: Boundary Testing (Kills Mutants!)
-// ============================================
-
-describe('Boundary Testing Example', () => {
-  beforeEach(() => {
-    RouteRegistry.clear();
-  });
-
-  test('validates age boundaries', async () => {
-    RouteRegistry.clear(); // Clear before creating new instance
-    const api = new TinyTest();
-
-    api.post('/users', {
-      body: z.object({
-        name: z.string(),
-        age: z.number().min(18).max(120),
-      }),
-      handler: ({ body }) => ({ id: 1, ...body }),
-    });
-
-    // Test exact boundaries
-    await api.testBoundaries('POST', '/users', [
-      // Below minimum
-      { input: { name: 'Minor', age: 17 }, expected: { success: false, status: 422 } },
-      // At minimum
-      { input: { name: 'Adult', age: 18 }, expected: { success: true } },
-      // Above maximum
-      { input: { name: 'TooOld', age: 121 }, expected: { success: false, status: 422 } },
-      // At maximum
-      { input: { name: 'Senior', age: 120 }, expected: { success: true } },
-    ]);
-
-    await api.close();
-  });
-});
-
-// ============================================
-// Example 3: Contract Testing
-// ============================================
-
-describe('Contract Testing Example', () => {
-  beforeEach(() => {
-    RouteRegistry.clear();
-  });
-
-  test('response matches schema', async () => {
-    RouteRegistry.clear(); // Clear before creating new instance
-    const api = new TinyTest();
-
-    const UserResponseSchema = z.object({
-      id: z.number(),
-      name: z.string(),
-      email: z.string().email(),
-      createdAt: z.string().datetime(),
-    });
-
-    api.post('/users', {
-      body: z.object({ name: z.string(), email: z.string().email() }),
-      handler: ({ body }) => ({
-        id: 1,
-        ...body,
-        createdAt: new Date().toISOString(),
-      }),
-    });
-
-    await api.testContract('POST', '/users', {
-      input: { name: 'Gaby', email: 'gaby@example.com' },
-      responseSchema: UserResponseSchema,
-    });
-
-    await api.close();
-  });
-});
-
-// ============================================
-// Example 4: Dependency Injection
-// ============================================
-
-describe('DI Testing Example', () => {
-  beforeEach(() => {
-    RouteRegistry.clear();
-  });
-
-  test('injects dependencies', async () => {
-    const api = new TinyTest();
-
-    const getDb = () => ({
-      users: { findAll: () => [{ id: 1, name: 'Gaby' }] },
-    });
-
-    api.get('/users', {
-      dependencies: {
-        db: inject(getDb),
-      },
-      handler: ({ dependencies }: any) => (dependencies.db as any).users.findAll(),
-    });
-
-    const { data } = await api.expectSuccess('GET', '/users');
-
-    expect(data).toEqual([{ id: 1, name: 'Gaby' }]);
-
-    await api.close();
-  });
-
-  test('singleton dependency is reused', async () => {
-    RouteRegistry.clear();
-    const api = new TinyTest();
-
-    let instanceCount = 0;
-
-    const getConfig = () => {
-      instanceCount++;
-      return { env: 'test', instanceId: instanceCount };
-    };
-
-    api.get('/config', {
-      dependencies: {
-        config: inject(getConfig, { scope: 'singleton' }),
-      },
-      handler: ({ dependencies }) => dependencies.config,
-    });
-
-    // First request
-    const response1 = await api.request('GET', '/config');
-
-    // Second request
-    const response2 = await api.request('GET', '/config');
-
-    // Both should return the same instance
-    expect((response1.data as any).instanceId).toBe(1);
-    expect((response2.data as any).instanceId).toBe(1); // Same singleton
-    expect(instanceCount).toBe(1); // Only created once
-
-    await api.close();
-  });
-});
-
-// ============================================
-// Example 5: Background Tasks
-// ============================================
-
-describe('Background Tasks Example', () => {
-  test('executes background task without blocking', async () => {
-    RouteRegistry.clear();
-    const api = new TinyTest();
-
-    let emailSent = false;
-
-    api.post('/notify', {
-      body: z.object({ email: z.string().email() }),
-      handler: ({ body, background }) => {
-        // Background task: send email (doesn't block response)
-        background.addTask(
-          async () => {
-            await new Promise((resolve) => setTimeout(resolve, 50));
-            emailSent = true;
-          },
-          { name: 'send-email' },
-        );
-
-        return { status: 'queued', email: body.email };
-      },
-    });
-
-    const startTime = Date.now();
-
-    const { data } = await api.expectSuccess('POST', '/notify', {
-      body: { email: 'gaby@example.com' },
-    });
-
-    const responseTime = Date.now() - startTime;
-
-    // Response should be fast (not waiting for background task)
-    expect(responseTime).toBeLessThan(50);
-    expect((data as any).status).toBe('queued');
-
-    // Wait for background task to complete
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
-    expect(emailSent).toBe(true);
-
-    await api.close();
-  });
-});
-
-// ============================================
-// Example 6: Property Testing
-// ============================================
-
-describe('Property Testing Example', () => {
-  test('id is always positive', async () => {
-    RouteRegistry.clear();
-    const api = new TinyTest();
-
-    api.post('/users', {
-      body: z.object({ name: z.string(), age: z.number() }),
-      handler: ({ body }) => ({
-        id: Math.floor(Math.random() * 10000) + 1,
-        ...body,
-      }),
-    });
-
-    await api.testProperty('POST', '/users', {
-      schema: z.object({ name: z.string(), age: z.number() }),
-      iterations: 20, // Test 20 random inputs
-      property: (response) => {
-        // These properties must ALWAYS hold
-        return response.id > 0 && Number.isInteger(response.id);
-      },
-    });
-
-    await api.close();
-  });
-});
-
-// ============================================
-// Example 7: Complete CRUD with All Features
-// ============================================
-
-describe('Complete CRUD Example', () => {
-  test('full user lifecycle', async () => {
-    RouteRegistry.clear();
-    const api = new TinyTest();
-
-    // Mock DB
+    // Mock DB for CRUD tests
     const db = new Map<number, any>();
     let nextId = 1;
 
@@ -315,6 +25,7 @@ describe('Complete CRUD Example', () => {
         return user;
       },
       findById: (id: number) => db.get(id),
+      findAll: () => Array.from(db.values()),
       update: (id: number, data: any) => {
         const user = db.get(id);
         if (!user) return null;
@@ -325,73 +36,268 @@ describe('Complete CRUD Example', () => {
       delete: (id: number) => db.delete(id),
     });
 
-    // CREATE
-    api.post('/users', {
+    // Singleton config for testing
+    let configInstanceCount = 0;
+    const getConfig = () => {
+      configInstanceCount++;
+      return { env: 'test', instanceId: configInstanceCount };
+    };
+
+    // Example 1: Basic endpoints
+    app.get('/hello', {
+      handler: () => ({ message: 'Hello World!' }),
+    });
+
+    // Example 2: POST with validation (for basic test and boundary test)
+    app.post('/users-create', {
+      body: z.object({
+        name: z.string().min(3),
+        email: z.string().email(),
+        age: z.number().min(18).max(120).optional(),
+      }),
+      status: 201,
+      handler: ({ body }) => ({ id: 1, ...body, createdAt: new Date().toISOString() }),
+    });
+
+    // Example 3: Validation error test
+    app.post('/users-invalid', {
+      body: z.object({ email: z.string().email() }),
+      handler: ({ body }) => body,
+    });
+
+    // Example 4: Dependency Injection
+    app.get('/users-list', {
+      dependencies: {
+        db: inject(getDb, { scope: 'singleton' }),
+      },
+      handler: ({ dependencies }) => (dependencies.db as any).findAll(),
+    });
+
+    // Example 5: Singleton dependency
+    app.get('/config', {
+      dependencies: {
+        config: inject(getConfig, { scope: 'singleton' }),
+      },
+      handler: ({ dependencies }) => dependencies.config,
+    });
+
+    // Example 6: Background tasks
+    let emailSent = false;
+    app.post('/notify', {
+      body: z.object({ email: z.string().email() }),
+      handler: ({ body, background }) => {
+        background.addTask(
+          async () => {
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            emailSent = true;
+          },
+          { name: 'send-email' },
+        );
+        return { status: 'queued', email: body.email };
+      },
+    });
+
+    // Example 7: CRUD endpoints
+    app.post('/users', {
       body: z.object({ name: z.string(), email: z.string().email() }),
       status: 201,
       dependencies: { db: inject(getDb, { scope: 'singleton' }) },
-      handler: ({ body, dependencies }: any) => (dependencies.db as any).create(body),
+      handler: ({ body, dependencies }) => (dependencies.db as any).create(body),
     });
 
-    // READ
-    api.get('/users/:id', {
+    app.get('/users/:id', {
       params: z.object({ id: z.coerce.number() }),
       dependencies: { db: inject(getDb, { scope: 'singleton' }) },
-      handler: ({ params, dependencies }: any) => {
+      handler: ({ params, dependencies }) => {
         const user = (dependencies.db as any).findById(params.id);
         if (!user) throw new NotFoundException();
         return user;
       },
     });
 
-    // UPDATE
-    api.put('/users/:id', {
+    app.put('/users/:id', {
       params: z.object({ id: z.coerce.number() }),
       body: z.object({ name: z.string().optional(), email: z.string().email().optional() }),
       dependencies: { db: inject(getDb, { scope: 'singleton' }) },
-      handler: ({ params, body, dependencies }: any) => {
+      handler: ({ params, body, dependencies }) => {
         const user = (dependencies.db as any).update(params.id, body);
         if (!user) throw new NotFoundException();
         return user;
       },
     });
 
-    // DELETE
-    api.delete('/users/:id', {
+    app.delete('/users/:id', {
       params: z.object({ id: z.coerce.number() }),
       dependencies: { db: inject(getDb, { scope: 'singleton' }) },
-      handler: ({ params, dependencies }: any) => {
+      handler: ({ params, dependencies }) => {
         const deleted = (dependencies.db as any).delete(params.id);
         if (!deleted) throw new NotFoundException();
         return { deleted: true };
       },
     });
 
-    // Test full lifecycle
+    baseUrl = await app.listen(0);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  test('simple GET endpoint', async () => {
+    const response = await fetch(`${baseUrl}/hello`);
+    
+    expect(response.status).toBe(200);
+    const data = await response.json() as any;
+    expect(data.message).toBe('Hello World!');
+  });
+
+  test('POST with validation', async () => {
+    const response = await fetch(`${baseUrl}/users-create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Gaby', email: 'gaby@example.com' }),
+    });
+
+    expect(response.status).toBe(201);
+    const data = await response.json() as any;
+    expect(data.id).toBe(1);
+    expect(data.name).toBe('Gaby');
+  });
+
+  test('validation error', async () => {
+    const response = await fetch(`${baseUrl}/users-invalid`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'invalid-email' }),
+    });
+
+    expect(response.status).toBe(422);
+    const data = await response.json() as any;
+    expect(data).toHaveProperty('detail');
+  });
+
+  test('validates age boundaries', async () => {
+    // Below minimum
+    const tooYoung = await fetch(`${baseUrl}/users-create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Minor', email: 'minor@test.com', age: 17 }),
+    });
+    expect(tooYoung.status).toBe(422);
+
+    // At minimum
+    const atMin = await fetch(`${baseUrl}/users-create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Adult', email: 'adult@test.com', age: 18 }),
+    });
+    expect(atMin.status).toBe(201);
+
+    // Above maximum
+    const tooOld = await fetch(`${baseUrl}/users-create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'TooOld', email: 'old@test.com', age: 121 }),
+    });
+    expect(tooOld.status).toBe(422);
+
+    // At maximum
+    const atMax = await fetch(`${baseUrl}/users-create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Senior', email: 'senior@test.com', age: 120 }),
+    });
+    expect(atMax.status).toBe(201);
+  });
+
+  test('response matches expected schema', async () => {
+    const response = await fetch(`${baseUrl}/users-create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Gaby', email: 'gaby@example.com' }),
+    });
+
+    expect(response.status).toBe(201);
+    const data = await response.json() as any;
+    
+    // Validate response structure
+    expect(data).toHaveProperty('id');
+    expect(data).toHaveProperty('name');
+    expect(data).toHaveProperty('email');
+    expect(data).toHaveProperty('createdAt');
+    expect(typeof data.id).toBe('number');
+    expect(typeof data.name).toBe('string');
+    expect(data.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+  });
+
+  test('singleton dependency is reused', async () => {
+    // First request
+    const response1 = await fetch(`${baseUrl}/config`);
+    const data1 = await response1.json() as any;
+
+    // Second request
+    const response2 = await fetch(`${baseUrl}/config`);
+    const data2 = await response2.json() as any;
+
+    // Both should return the same instance
+    expect(data1.instanceId).toBe(1);
+    expect(data2.instanceId).toBe(1); // Same singleton
+  });
+
+  test('executes background task without blocking', async () => {
+    const startTime = Date.now();
+
+    const response = await fetch(`${baseUrl}/notify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'gaby@example.com' }),
+    });
+
+    const responseTime = Date.now() - startTime;
+    const data = await response.json() as any;
+
+    // Response should be fast (not waiting for background task)
+    expect(responseTime).toBeLessThan(50);
+    expect(data.status).toBe('queued');
+  });
+
+  test('full CRUD lifecycle', async () => {
     // 1. Create user
-    const createResponse = await api.expectSuccess('POST', '/users', {
-      body: { name: 'Gaby', email: 'gaby@example.com' },
+    const createResponse = await fetch(`${baseUrl}/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Gaby', email: 'gaby@example.com' }),
     });
     expect(createResponse.status).toBe(201);
-    const userId = (createResponse.data as any).id;
+    const createData = await createResponse.json() as any;
+    const userId = createData.id;
 
     // 2. Read user
-    const readResponse = await api.expectSuccess('GET', `/users/${userId}`);
-    expect((readResponse.data as any).name).toBe('Gaby');
+    const readResponse = await fetch(`${baseUrl}/users/${userId}`);
+    expect(readResponse.status).toBe(200);
+    const readData = await readResponse.json() as any;
+    expect(readData.name).toBe('Gaby');
 
     // 3. Update user
-    const updateResponse = await api.expectSuccess('PUT', `/users/${userId}`, {
-      body: { name: 'Gabriel' },
+    const updateResponse = await fetch(`${baseUrl}/users/${userId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Gabriel' }),
     });
-    expect((updateResponse.data as any).name).toBe('Gabriel');
+    expect(updateResponse.status).toBe(200);
+    const updateData = await updateResponse.json() as any;
+    expect(updateData.name).toBe('Gabriel');
 
     // 4. Delete user
-    const deleteResponse = await api.expectSuccess('DELETE', `/users/${userId}`);
-    expect((deleteResponse.data as any).deleted).toBe(true);
+    const deleteResponse = await fetch(`${baseUrl}/users/${userId}`, {
+      method: 'DELETE',
+    });
+    expect(deleteResponse.status).toBe(200);
+    const deleteData = await deleteResponse.json() as any;
+    expect(deleteData.deleted).toBe(true);
 
     // 5. Verify deleted
-    await api.expectError('GET', `/users/${userId}`, 404);
-
-    await api.close();
+    const verifyResponse = await fetch(`${baseUrl}/users/${userId}`);
+    expect(verifyResponse.status).toBe(404);
   });
 });

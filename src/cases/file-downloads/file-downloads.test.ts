@@ -91,7 +91,7 @@ describe('File Downloads Example - Node.js', () => {
       const response = await fetch(`${baseUrl}/download/unsafe?name=../etc/passwd`);
 
       expect(response.status).toBe(200);
-      const data = await response.json();
+      const data = await response.json() as any;
       expect(data.error).toBeDefined();
       expect(data.error).toContain('Filename');
     });
@@ -100,7 +100,7 @@ describe('File Downloads Example - Node.js', () => {
       const response = await fetch(`${baseUrl}/download/unsafe?name=path/to/file.txt`);
 
       expect(response.status).toBe(200);
-      const data = await response.json();
+      const data = await response.json() as any;
       expect(data.error).toBeDefined();
       expect(data.error).toContain('Filename');
     });
@@ -111,7 +111,7 @@ describe('File Downloads Example - Node.js', () => {
       );
 
       expect(response.status).toBe(200);
-      const data = await response.json();
+      const data = await response.json() as any;
       expect(data.error).toBeDefined();
       expect(data.error).toContain('Filename');
     });

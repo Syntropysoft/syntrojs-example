@@ -21,7 +21,7 @@ describe('Advanced Features Example', () => {
   describe('Dependency Injection - Singleton', () => {
     test('should inject singleton dependency', async () => {
       const response = await fetch(`${baseUrl}/di/singleton`);
-      const data = await response.json();
+      const data = await response.json() as any;
 
       expect(response.status).toBe(200);
       expect(data.appName).toBe('Test App');
@@ -30,10 +30,10 @@ describe('Advanced Features Example', () => {
 
     test('should return same instance across requests', async () => {
       const res1 = await fetch(`${baseUrl}/di/singleton`);
-      const data1 = await res1.json();
+      const data1 = await res1.json() as any;
 
       const res2 = await fetch(`${baseUrl}/di/singleton`);
-      const data2 = await res2.json();
+      const data2 = await res2.json() as any;
 
       // Singleton returns same values
       expect(data1).toEqual(data2);
@@ -43,7 +43,7 @@ describe('Advanced Features Example', () => {
   describe('Dependency Injection - Request Scoped', () => {
     test('should inject request-scoped dependency', async () => {
       const response = await fetch(`${baseUrl}/di/request`);
-      const data = await response.json();
+      const data = await response.json() as any;
 
       expect(response.status).toBe(200);
       expect(data.requestId).toBeDefined();
@@ -52,10 +52,10 @@ describe('Advanced Features Example', () => {
 
     test('should create new instance per request', async () => {
       const res1 = await fetch(`${baseUrl}/di/request`);
-      const data1 = await res1.json();
+      const data1 = await res1.json() as any;
 
       const res2 = await fetch(`${baseUrl}/di/request`);
-      const data2 = await res2.json();
+      const data2 = await res2.json() as any;
 
       // Different request IDs (different instances)
       expect(data1.requestId).not.toBe(data2.requestId);
@@ -73,7 +73,7 @@ describe('Advanced Features Example', () => {
       });
 
       const responseTime = Date.now() - startTime;
-      const data = await response.json();
+      const data = await response.json() as any;
 
       // Response should be immediate (not wait for task)
       expect(responseTime).toBeLessThan(100); // Should be fast
@@ -98,7 +98,7 @@ describe('Advanced Features Example', () => {
 
       // Verify task was executed
       const response = await fetch(`${baseUrl}/background/tasks`);
-      const data = await response.json();
+      const data = await response.json() as any;
 
       expect(data.tasks).toContain('async task');
     });
@@ -122,7 +122,7 @@ describe('Advanced Features Example', () => {
 
       // Verify both executed
       const response = await fetch(`${baseUrl}/background/tasks`);
-      const data = await response.json();
+      const data = await response.json() as any;
 
       expect(data.tasks.length).toBeGreaterThanOrEqual(2);
     });

@@ -17,13 +17,13 @@ export function createAdvancedApp() {
   const configService = inject(() => ({
     appName: 'Test App',
     version: '1.0.0',
-  }), 'singleton');
+  }), { scope: 'singleton' });
 
   // Request-scoped dependency (new per request)
   const requestService = inject((ctx) => ({
     requestId: ctx.correlationId,
     timestamp: ctx.timestamp,
-  }), 'request');
+  }), { scope: 'request' });
 
   // Test dependency injection
   app.get('/di/singleton', {

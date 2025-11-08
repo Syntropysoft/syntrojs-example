@@ -28,12 +28,12 @@ export function createPaginationApp() {
       sortOrder: z.enum(['asc', 'desc']).default('asc'),
     }),
     handler: ({ query }) => {
-      const { page, limit, sortBy, sortOrder } = query;
+      const { page = 1, limit = 10, sortBy = 'id', sortOrder = 'asc' } = query;
 
       // Sort
       const sorted = [...products].sort((a, b) => {
-        const aVal = a[sortBy];
-        const bVal = b[sortBy];
+        const aVal = a[sortBy as keyof typeof a];
+        const bVal = b[sortBy as keyof typeof b];
         const comparison = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
         return sortOrder === 'asc' ? comparison : -comparison;
       });

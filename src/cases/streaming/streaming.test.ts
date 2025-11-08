@@ -90,7 +90,7 @@ describe('Streaming Example', () => {
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toContain('application/json');
       
-      const data = await response.json();
+      const data = await response.json() as any;
       expect(data.type).toBe('json');
       expect(data.data).toBe('not a stream');
     });

@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import { SyntroJS } from 'syntrojs';
-import { TinyTest } from 'syntrojs/testing';
 
-type App = SyntroJS | TinyTest;
-
-export function registerValidationParamsQuery(app: App): void {
+export function registerValidationParamsQuery(app: SyntroJS): void {
   // Params validation
   app.get('/vpq/users/:id', {
     params: z.object({ id: z.coerce.number().int().positive() }),

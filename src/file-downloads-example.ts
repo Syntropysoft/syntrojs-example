@@ -109,10 +109,10 @@ app.get('/download/helper/file/:filename', {
   summary: 'Download file with dynamic filename',
   handler: ({ params, download }) => {
     // In production: fetch file from storage/database
-    const content = Buffer.from(`Content of ${params.filename}`);
+    const content = Buffer.from(`Content of ${(params as any).filename}`);
 
     return download(content, {
-      filename: params.filename as string,
+      filename: (params as any).filename as string,
       // MIME type auto-detected from filename extension
     });
   },
@@ -131,7 +131,7 @@ app.get('/preview/image/:imageId', {
     const imageBuffer = Buffer.from('PNG image data');
 
     return download(imageBuffer, {
-      filename: `image-${params.imageId}.png`,
+      filename: `image-${(params as any).imageId}.png`,
       disposition: 'inline', // Display in browser
     });
   },
@@ -191,7 +191,7 @@ app.get('/download/from-service/:fileId', {
   },
   handler: async ({ params, dependencies, download }) => {
     // Fetch file from service
-    const file = await dependencies.fileService.getFile(params.fileId as string);
+    const file = await (dependencies as any).fileService.getFile((params as any).fileId as string);
 
     // Return download
     return download(file.buffer, {
@@ -213,10 +213,10 @@ app.get('/file/:fileId', {
     const buffer = Buffer.from('Image content');
 
     // Conditional disposition based on query
-    const disposition = query.preview === 'true' ? 'inline' : 'attachment';
+    const disposition = (query as any).preview === 'true' ? 'inline' : 'attachment';
 
     return download(buffer, {
-      filename: `file-${params.fileId}.jpg`,
+      filename: `file-${(params as any).fileId}.jpg`,
       disposition,
     });
   },
@@ -290,7 +290,7 @@ app.get('/download/user-file', {
     // ❌ NEVER DO THIS: filename: query.name
     // ✅ ALWAYS sanitize user input
 
-    const userFilename = query.name as string;
+    const userFilename = (query as any).name as string;
 
     // Guard: validate user input
     if (!userFilename || typeof userFilename !== 'string') {

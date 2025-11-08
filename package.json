@@ -11,21 +11,25 @@
     "dev:security": "tsx watch src/security-example.ts",
     "dev:streaming": "tsx watch src/streaming-example.ts",
     "dev:downloads": "tsx watch src/file-downloads-example.ts",
+    "dev:toon": "tsx watch src/cases/toon-serializer/app.ts",
     "start": "tsx src/index.ts",
     "start:advanced": "tsx src/advanced-example.ts",
     "start:streaming": "tsx src/streaming-example.ts",
     "start:downloads": "tsx src/file-downloads-example.ts",
+    "start:toon": "tsx src/cases/toon-serializer/app.ts",
     "start:bun": "bun src/index.ts",
     "start:bun:downloads": "bun src/file-downloads-example.ts",
+    "start:bun:toon": "bun src/cases/toon-serializer/app.ts",
     "test": "vitest run",
     "test:cases": "vitest run src/cases",
+    "test:toon": "vitest run src/cases/toon-serializer",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:bun": "bun test src/cases",
     "build": "tsc"
   },
   "dependencies": {
-    "syntrojs": "0.4.0",
+    "syntrojs": "0.5.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {

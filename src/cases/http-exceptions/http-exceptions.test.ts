@@ -1,40 +1,46 @@
-import { describe, test, expect, beforeEach, afterEach } from 'vitest';
-import { TinyTest } from 'syntrojs/testing';
-import { RouteRegistry } from 'syntrojs';
+import { describe, test, expect, beforeAll, afterAll } from 'vitest';
+import { SyntroJS } from 'syntrojs';
 import { registerHttpExceptions } from './app';
 
 describe('HTTP Exceptions Example', () => {
-  beforeEach(() => RouteRegistry.clear());
-  afterEach(() => RouteRegistry.clear());
+  let app: SyntroJS;
+  let baseUrl: string;
+
+  beforeAll(async () => {
+    app = new SyntroJS();
+    registerHttpExceptions(app);
+    baseUrl = await app.listen(0);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
 
   test('maps standard exceptions to proper status codes', async () => {
-    const api = new TinyTest();
-    registerHttpExceptions(api);
-
-    const nf = await api.expectError('GET', '/ex/not-found', 404);
+    // Not Found - 404
+    const nf = await fetch(`${baseUrl}/ex/not-found`);
     expect(nf.status).toBe(404);
 
-    const una = await api.expectError('GET', '/ex/unauthorized', 401);
+    // Unauthorized - 401
+    const una = await fetch(`${baseUrl}/ex/unauthorized`);
     expect(una.status).toBe(401);
 
-    const forb = await api.expectError('GET', '/ex/forbidden', 403);
+    // Forbidden - 403
+    const forb = await fetch(`${baseUrl}/ex/forbidden`);
     expect(forb.status).toBe(403);
 
-    const conf = await api.expectError('GET', '/ex/conflict', 409);
+    // Conflict - 409
+    const conf = await fetch(`${baseUrl}/ex/conflict`);
     expect(conf.status).toBe(409);
 
-    const unavail = await api.expectError('GET', '/ex/unavailable', 503);
+    // Service Unavailable - 503
+    const unavail = await fetch(`${baseUrl}/ex/unavailable`);
     expect(unavail.status).toBe(503);
 
-    const custom = await api.expectError('GET', '/ex/custom', 418);
+    // Custom Exception - 418
+    const custom = await fetch(`${baseUrl}/ex/custom`);
     expect(custom.status).toBe(418);
-    // Header propagation
-    // Using TinyTest expectError returns body+status; for header check, we can add a raw request
-    const res = await api.request('GET', '/ex/custom');
-    expect(res.status).toBe(418);
-    expect(res.headers?.['X-Custom'] || res.headers?.['x-custom']).toBe('yes');
-
-    await api.close();
+    expect(custom.headers.get('x-custom')).toBe('yes');
   });
 });
 

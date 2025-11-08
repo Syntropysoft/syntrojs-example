@@ -68,8 +68,8 @@ export function createFileDownloadsApp() {
   // Dynamic filename
   app.get('/download/:filename', {
     handler: ({ params, download }) => {
-      const content = Buffer.from(`Content of ${params.filename}`);
-      return download(content, { filename: params.filename as string });
+      const content = Buffer.from(`Content of ${(params as any).filename}`);
+      return download(content, { filename: (params as any).filename as string });
     },
   });
 
@@ -77,7 +77,7 @@ export function createFileDownloadsApp() {
   app.get('/download/unsafe', {
     handler: ({ query, download }) => {
       try {
-        return download(Buffer.from('test'), { filename: query.name as string });
+        return download(Buffer.from('test'), { filename: (query as any).name as string });
       } catch (error) {
         return { error: (error as Error).message };
       }

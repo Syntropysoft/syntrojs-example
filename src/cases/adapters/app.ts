@@ -1,9 +1,6 @@
 import { SyntroJS } from 'syntrojs';
-import { TinyTest } from 'syntrojs/testing';
 
-type App = SyntroJS | TinyTest;
-
-export function registerAdaptersDemo(app: App): void {
+export function registerAdaptersDemo(app: SyntroJS): void {
   // Route that sets custom status via config
   // NOTA: Headers se configuran en route config, NO en el return del handler
   app.get('/ad/headers', {

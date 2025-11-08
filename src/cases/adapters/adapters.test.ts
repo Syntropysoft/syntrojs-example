@@ -1,40 +1,43 @@
-import { describe, test, expect, beforeEach, afterEach } from 'vitest';
-import { TinyTest } from 'syntrojs/testing';
-import { RouteRegistry } from 'syntrojs';
+import { describe, test, expect, beforeAll, afterAll } from 'vitest';
+import { SyntroJS } from 'syntrojs';
 import { registerAdaptersDemo } from './app';
 
 describe('Adapters Example', () => {
-  beforeEach(() => RouteRegistry.clear());
-  afterEach(() => RouteRegistry.clear());
+  let app: SyntroJS;
+  let baseUrl: string;
+
+  beforeAll(async () => {
+    app = new SyntroJS();
+    registerAdaptersDemo(app);
+    baseUrl = await app.listen(0);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
 
   test('should use status code from route config', async () => {
-    const api = new TinyTest();
-    registerAdaptersDemo(api);
-
-    const res = await api.request('GET', '/ad/headers');
+    const response = await fetch(`${baseUrl}/ad/headers`);
     
     // Status from route config is respected
-    expect(res.status).toBe(201);
+    expect(response.status).toBe(201);
     
     // Handler returns body data
-    expect(res.data).toEqual({
+    const data = await response.json();
+    expect(data).toEqual({
       ok: true,
       message: 'Created successfully',
     });
-
-    await api.close();
   });
 
   test('defaults to 200 and no custom headers', async () => {
-    const api = new TinyTest();
-    registerAdaptersDemo(api);
-
-    const res = await api.request('GET', '/ad/default');
-    expect(res.status).toBe(200);
-    const headers = res.headers || {};
-    expect(headers['X-Test'] || headers['x-test']).toBeUndefined();
-
-    await api.close();
+    const response = await fetch(`${baseUrl}/ad/default`);
+    expect(response.status).toBe(200);
+    
+    const data = await response.json();
+    expect(data).toEqual({ ok: true });
+    
+    expect(response.headers.get('x-test')).toBeNull();
   });
 });
 

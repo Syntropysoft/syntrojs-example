@@ -1,36 +1,44 @@
-import { describe, test, expect, beforeEach, afterEach } from 'vitest';
-import { TinyTest } from 'syntrojs/testing';
-import { RouteRegistry } from 'syntrojs';
+import { describe, test, expect, beforeAll, afterAll } from 'vitest';
+import { SyntroJS } from 'syntrojs';
 import { registerValidationParamsQuery } from './app';
 
 describe('Validation Params & Query', () => {
-  beforeEach(() => RouteRegistry.clear());
-  afterEach(() => RouteRegistry.clear());
+  let app: SyntroJS;
+  let baseUrl: string;
+
+  beforeAll(async () => {
+    app = new SyntroJS();
+    registerValidationParamsQuery(app);
+    baseUrl = await app.listen(0);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
 
   test('params: valid id returns 200, invalid id returns 422', async () => {
-    const api = new TinyTest();
-    registerValidationParamsQuery(api);
+    // Valid param
+    const okResponse = await fetch(`${baseUrl}/vpq/users/123`);
+    expect(okResponse.status).toBe(200);
+    const okData = await okResponse.json() as any;
+    expect(okData.id).toBe(123);
 
-    const ok = await api.expectSuccess('GET', '/vpq/users/123');
-    expect(ok.status).toBe(200);
-
-    const bad = await api.expectError('GET', '/vpq/users/abc', 422);
-    expect(bad.status).toBe(422);
-
-    await api.close();
+    // Invalid param (not a number)
+    const badResponse = await fetch(`${baseUrl}/vpq/users/abc`);
+    expect(badResponse.status).toBe(422);
   });
 
   test('query: valid q returns 200, missing q returns 422', async () => {
-    const api = new TinyTest();
-    registerValidationParamsQuery(api);
+    // Valid query
+    const okResponse = await fetch(`${baseUrl}/vpq/search?q=hello&limit=5`);
+    expect(okResponse.status).toBe(200);
+    const okData = await okResponse.json() as any;
+    expect(okData.q).toBe('hello');
+    expect(okData.limit).toBe(5);
 
-    const ok = await api.expectSuccess('GET', '/vpq/search', { query: { q: 'hello', limit: 5 } });
-    expect(ok.status).toBe(200);
-
-    const bad = await api.expectError('GET', '/vpq/search', 422, { query: { limit: 5 } });
-    expect(bad.status).toBe(422);
-
-    await api.close();
+    // Missing required query param 'q'
+    const badResponse = await fetch(`${baseUrl}/vpq/search?limit=5`);
+    expect(badResponse.status).toBe(422);
   });
 });
 

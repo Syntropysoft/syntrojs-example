@@ -7,11 +7,8 @@ import {
   ServiceUnavailableException,
   SyntroJS,
 } from 'syntrojs';
-import { TinyTest } from 'syntrojs/testing';
 
-type App = SyntroJS | TinyTest;
-
-export function registerHttpExceptions(app: App): void {
+export function registerHttpExceptions(app: SyntroJS): void {
   app.get('/ex/not-found', {
     handler: () => {
       throw new NotFoundException('Nope');
